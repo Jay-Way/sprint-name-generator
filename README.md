@@ -273,7 +273,8 @@ Design constraints, all deliberate:
 - **No accounts.** Whoever holds the link can file and withdraw. Nothing identifies a person.
 - **Corpus names only.** The function fetches `/corpus.json` (emitted by `build.js`) and refuses anything not in it. That is the abuse policy — a public endpoint storing free text becomes somebody's free storage — and it keeps anything from a team's own tracker out of the account. It also bounds the item size: a register can never outgrow the corpus.
 - **Deployed once.** Because the allowlist is read from the site at runtime, adding names never needs the function redeployed. The deploy workflow does not touch it.
-- **Expiry by TTL.** 7 days for a register nobody files in, 18 months since the last filing otherwise.
+- **No expiry.** Registers are kept indefinitely. TTL was on once (7 days for an empty register, 18 months idle), and is now switched off on the table; older items still carry an inert `expires` attribute.
+- **The link is the key.** On a new device, open the link, or paste it (or just the token at its end) into *Present a register link*. The eight-character file number shown on the form is deliberately not enough to open anything.
 - **Logs only failures**, retained 7 days. No request, header or address is written anywhere.
 
 ### Setting it up
@@ -286,6 +287,7 @@ No long-lived access key is involved. Terraform runs on short-lived credentials 
 2. **IAM Identity Center → Enable** (free; pick the region you deploy to). Create a user for yourself.
 3. **Permission sets → Create → Custom**, inline policy from [`infra/iam/deployer-policy.json`](infra/iam/deployer-policy.json), name `SngRegistryDeployer`, session duration 1 hour.
 4. **AWS accounts → your account → Assign users**: your user, that permission set.
+5. **S3 → Create bucket** `sng-registry-tfstate-879647290867` in `eu-central-1`: Block Public Access on (the default), **Bucket Versioning on**, default encryption SSE-S3. This holds the Terraform state; the name is fixed in the `backend "s3"` block in `infra/main.tf` and in the deployer policy.
 
 **On your machine:**
 
@@ -294,7 +296,7 @@ aws configure sso --profile sng-registry      # start URL is on the Identity Cen
 aws sso login --profile sng-registry           # each session; opens the browser
 
 cd infra
-echo 'account_id = "123456789012"' > terraform.tfvars   # the site's account; gitignored
+echo 'account_id = "879647290867"' > terraform.tfvars   # the site's account; gitignored
 export AWS_PROFILE=sng-registry
 terraform init
 terraform apply -var 'budget_email=you@example.com'   # budget alarm optional; omit to skip
@@ -308,7 +310,7 @@ Then paste the `api_url` output into `REGISTRY_API` in `index.html` and push —
 
 Notes:
 
-- **State is local** (`infra/terraform.tfstate`, gitignored). Keep it; losing it means importing the resources by hand. Move it to an S3 backend if more than one machine will ever apply this.
+- **State is in S3** (`s3://sng-registry-tfstate-879647290867/registry/terraform.tfstate`), versioned and locked with a `.tflock` object, so any machine with the `sng-registry` profile can apply. It used to be local, and was once stranded on a laptop: the registry was then re-adopted into a fresh state with one-off `import` blocks (table, role, inline policy, log group, function, URL, both permissions, budget if any). If that is ever needed again, the IDs are the resource names in `main.tf`; only the inline policy's name has to be looked up with `aws iam list-role-policies --role-name sng-registry-fn`.
 - **`reserved_concurrency` defaults to 3** as a cost ceiling. A young account whose Lambda concurrency quota is still 10 refuses any reservation at all — apply with `-var 'reserved_concurrency=null'` there, and rely on the budget alarm.
 - **Only `api/handler.mjs` changes need a re-apply.** `terraform apply` re-zips and redeploys it.
 - **Testing against a local build:** add `-var 'extra_origins=["http://localhost:8000"]'` so CORS lets the dev server through.

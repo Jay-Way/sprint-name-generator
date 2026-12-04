@@ -35,12 +35,9 @@ import {
 const TABLE = process.env.TABLE_NAME;
 const CORPUS_URL = process.env.CORPUS_URL;
 
-const DAY = 86400;
-/* An opened register nobody files anything in is a typo or a test. */
-const EMPTY_TTL = 7 * DAY;
-/* Refreshed on every filing. A team that names a sprint every two
-   weeks never comes near it; a team that stopped has stopped. */
-const ACTIVE_TTL = 548 * DAY;
+/* Files are kept indefinitely. Items opened before that was decided
+   still carry an `expires` attribute; with TTL off on the table it is
+   inert, and nothing here reads or writes it any more. */
 const CORPUS_TTL_MS = 10 * 60 * 1000;
 /* UpdateExpression is capped at 4 KB; fifty clauses stay well under. */
 const CHUNK = 50;
@@ -96,9 +93,7 @@ function present(item){
 
 async function fetchFile(id){
   const { Item } = await db.send(new GetItemCommand({ TableName: TABLE, Key: { id: { S: id } } }));
-  /* TTL deletion runs days behind; an expired file is already shredded. */
-  if (!Item || Number(Item.expires.N) < now()) return null;
-  return Item;
+  return Item || null;
 }
 
 async function openRegister(){
@@ -109,8 +104,7 @@ async function openRegister(){
     Item: {
       id: { S: fileId(token) },
       adopted: { M: {} },
-      created: { N: String(t) },
-      expires: { N: String(t + EMPTY_TTL) }
+      created: { N: String(t) }
     },
     ConditionExpression: "attribute_not_exists(id)"
   }));
@@ -118,7 +112,6 @@ async function openRegister(){
 }
 
 async function file(id, names, when){
-  const t = now();
   let item = null;
   for (let i = 0; i < names.length; i += CHUNK){
     const chunk = names.slice(i, i + CHUNK);
@@ -130,14 +123,10 @@ async function file(id, names, when){
     const res = await db.send(new UpdateItemCommand({
       TableName: TABLE,
       Key: { id: { S: id } },
-      UpdateExpression: "SET " + sets.join(", ") + ", expires = :exp",
-      ConditionExpression: "attribute_exists(id) AND expires > :now",
+      UpdateExpression: "SET " + sets.join(", "),
+      ConditionExpression: "attribute_exists(id)",
       ExpressionAttributeNames: attrNames,
-      ExpressionAttributeValues: {
-        ":d": { N: String(when) },
-        ":exp": { N: String(t + ACTIVE_TTL) },
-        ":now": { N: String(t) }
-      },
+      ExpressionAttributeValues: { ":d": { N: String(when) } },
       ReturnValues: "ALL_NEW"
     }));
     item = res.Attributes;
@@ -146,14 +135,12 @@ async function file(id, names, when){
 }
 
 async function withdraw(id, name){
-  const t = now();
   const res = await db.send(new UpdateItemCommand({
     TableName: TABLE,
     Key: { id: { S: id } },
-    UpdateExpression: "REMOVE adopted.#n SET expires = :exp",
-    ConditionExpression: "attribute_exists(id) AND expires > :now",
+    UpdateExpression: "REMOVE adopted.#n",
+    ConditionExpression: "attribute_exists(id)",
     ExpressionAttributeNames: { "#n": name },
-    ExpressionAttributeValues: { ":exp": { N: String(t + ACTIVE_TTL) }, ":now": { N: String(t) } },
     ReturnValues: "ALL_NEW"
   }));
   return res.Attributes;

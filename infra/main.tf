@@ -1,8 +1,8 @@
 # ------------------------------------------------------------------
 # THE REGISTRY — infrastructure for team registers.
 #
-# Applied by hand, once, from a laptop holding credentials for the
-# account the site lives in. Deliberately not part of the deploy
+# Applied by hand from any machine holding credentials for the account
+# the site lives in. State lives in S3, not on that machine. Deliberately not part of the deploy
 # workflow: the function reads the corpus from the site at runtime,
 # so a new name never needs this applied again. Only a change to
 # api/handler.mjs does. See README → Team registers.
@@ -14,7 +14,19 @@
 # ------------------------------------------------------------------
 
 terraform {
-  required_version = ">= 1.6"
+  required_version = ">= 1.11"
+
+  # Created by hand, once, before the first init - see README → Team
+  # registers. Versioned, so an apply gone wrong can be rolled back to the
+  # state before it; the lock file stops two machines applying at once.
+  backend "s3" {
+    bucket       = "sng-registry-tfstate-879647290867"
+    key          = "registry/terraform.tfstate"
+    region       = "eu-central-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -56,11 +68,14 @@ resource "aws_dynamodb_table" "registers" {
     type = "S"
   }
 
-  # Empty files go after 7 days, idle ones after 18 months. The function
-  # sets the date; DynamoDB does the shredding.
+  # Files are kept indefinitely. TTL was on once (attribute "expires");
+  # it is switched off explicitly rather than by dropping the block,
+  # which the provider would read as "leave it as it is". attribute_name
+  # stays, against the provider docs: without it the AWS provider (6.70)
+  # sends an empty name to UpdateTimeToLive, which DynamoDB rejects.
   ttl {
     attribute_name = "expires"
-    enabled        = true
+    enabled        = false
   }
 
   point_in_time_recovery {
