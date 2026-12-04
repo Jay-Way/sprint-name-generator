@@ -26,6 +26,24 @@
       "Resource": "*"
     },
     {
+      "Sid": "StateBucketList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::sng-registry-tfstate-879647290867"
+    },
+    {
+      "Sid": "StateObject",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::sng-registry-tfstate-879647290867/registry/terraform.tfstate"
+    },
+    {
+      "Sid": "StateLock",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::sng-registry-tfstate-879647290867/registry/terraform.tfstate.tflock"
+    },
+    {
       "Sid": "Budget",
       "Effect": "Allow",
       "Action": "budgets:*",

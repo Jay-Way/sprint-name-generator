@@ -486,7 +486,8 @@ body{
 .reg-import{display:grid;gap:10px;margin-top:16px;max-width:560px}
 .reg-import[hidden]{display:none}
 .reg-import label{font-size:.82rem;line-height:1.5;color:var(--ink-2)}
-.reg-import textarea{
+.reg-import textarea,
+.reg-import input{
   font-family:"IBM Plex Mono",ui-monospace,monospace;
   font-size:.8rem;
   line-height:1.6;
@@ -593,10 +594,16 @@ body{
     </details>
     <div class="reg-actions">
       <button class="linkbtn" id="reg-open" type="button">Open a register</button>
+      <button class="linkbtn" id="reg-join-toggle" type="button" aria-expanded="false" aria-controls="reg-join">Present a register link</button>
       <button class="linkbtn" id="reg-link" type="button" hidden>Copy register link</button>
       <button class="linkbtn" id="reg-import-toggle" type="button" hidden aria-expanded="false" aria-controls="reg-import">File earlier adoptions</button>
       <button class="linkbtn" id="reg-leave" type="button" hidden>Leave this register</button>
     </div>
+    <form class="reg-import" id="reg-join" hidden>
+      <label for="reg-key">Paste the register link a team member sent, or the key at the end of it. The file number on the folder is not enough to open it.</label>
+      <input id="reg-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sprintname.dev/#/register/&#8230;">
+      <button class="btn btn--ghost" id="reg-join-file" type="submit">Present</button>
+    </form>
     <div class="reg-import" id="reg-import" hidden>
       <label for="reg-paste">One designation per line, as it appears on the board. Bullets, dates and remarks after the name are disregarded. Anything not on the public register is turned away at the counter.</label>
       <textarea id="reg-paste" rows="6" spellcheck="false"></textarea>
@@ -751,6 +758,10 @@ const el = {
   regSummary: document.getElementById("reg-summary"),
   regList: document.getElementById("reg-list"),
   regOpen: document.getElementById("reg-open"),
+  regJoinToggle: document.getElementById("reg-join-toggle"),
+  regJoin: document.getElementById("reg-join"),
+  regKey: document.getElementById("reg-key"),
+  regJoinFile: document.getElementById("reg-join-file"),
   regLink: document.getElementById("reg-link"),
   regImportToggle: document.getElementById("reg-import-toggle"),
   regLeave: document.getElementById("reg-leave"),
@@ -1057,10 +1068,10 @@ function saveRegistry(){
 const fileNo = t => (t.slice(0, 4) + "-" + t.slice(4, 8)).toUpperCase();
 const adoptedOn = ms => ms ? "adopted " + filed(ms) : "filed retrospectively";
 
-async function api(method, path, body){
+async function api(method, path, body, token = registry && registry.token){
   const headers = {};
   if (body) headers["content-type"] = "application/json";
-  if (registry) headers.authorization = "Bearer " + registry.token;
+  if (token) headers.authorization = "Bearer " + token;
   const res = await fetch(REGISTRY_API + path, {
     method, headers, body: body ? JSON.stringify(body) : undefined
   });
@@ -1082,7 +1093,7 @@ function regFailed(e){
   if (e.status === 404){
     registry = null;
     saveRegistry();
-    regSay("The Office holds no file under that number. It was never opened, or it lapsed and was shredded.");
+    regSay("The Office holds no file under that number.");
     refresh();
     return;
   }
@@ -1101,11 +1112,14 @@ function takeFile(data){
 function showRegistry(){
   const open = !!registry;
   el.adopt.hidden = !open;
-  el.regOpen.hidden = open;
+  el.regOpen.hidden = el.regJoinToggle.hidden = open;
   el.regLink.hidden = el.regImportToggle.hidden = el.regLeave.hidden = !open;
   if (!open){
     el.regImport.hidden = true;
     el.regImportToggle.setAttribute("aria-expanded", "false");
+  } else {
+    el.regJoin.hidden = true;
+    el.regJoinToggle.setAttribute("aria-expanded", "false");
   }
   el.regReadout.textContent = open ? "File no. " + fileNo(registry.token) : "Not opened";
 
@@ -1152,7 +1166,7 @@ async function openRegister(){
     const data = await api("POST", "/registers");
     registry = { token: data.token, adopted: {}, opened: data.opened };
     saveRegistry();
-    regSay("File opened. Copy the link and send it to the team: whoever holds it can file and withdraw. The Office keeps no other way in.");
+    regSay("File opened. Copy the link and send it to the team, and keep a copy: whoever holds it can file and withdraw, from any device. The Office keeps no other way in.");
   } catch (e) {
     regFailed(e);
   }
@@ -1232,6 +1246,38 @@ async function importBoard(){
   refresh();
 }
 
+/* The same link, carried to another device by hand: pasted whole, or just
+   the key at its end. The Office is asked before this browser's copy is
+   touched, so a mistyped key costs nothing - unlike the hash route, a
+   paste is often wrong. */
+const keyFrom = v => (v.trim().match(/(?:^|#\/register\/)([A-Za-z0-9_-]{32})\/?$/) || [])[1] || null;
+
+async function presentKey(ev){
+  ev.preventDefault();
+  const token = keyFrom(el.regKey.value);
+  if (!token){
+    regSay("That is not a register link. A key is 32 characters; the file number on the folder is only eight.");
+    el.regKey.focus();
+    return;
+  }
+  el.regJoinFile.disabled = true;
+  try {
+    const data = await api("GET", "/register", undefined, token);
+    registry = { token, adopted: {}, opened: null };
+    takeFile(data);
+    el.regKey.value = "";
+    const n = Object.keys(data.adopted).length;
+    regSay("File no. " + fileNo(token) + " presented and accepted. "
+      + (n ? n + (n === 1 ? " designation" : " designations") + " on file." : "Nothing on file yet."));
+  } catch (e) {
+    regSay(e.status === 404
+      ? "The Office holds no file under that key. Check it against the link you were sent."
+      : "The Office did not answer. Nothing was changed; try again presently.");
+  }
+  el.regJoinFile.disabled = false;
+  refresh();
+}
+
 /* #/register/<token> is how a team hands the file around. The hash never
    reaches a server, and it is cleared from the address bar once read, so
    the token does not linger in history or in the next screenshot. */
@@ -1261,6 +1307,12 @@ async function syncRegistry(){
 
 el.adopt.addEventListener("click", adoptCurrent);
 el.regOpen.addEventListener("click", openRegister);
+el.regJoin.addEventListener("submit", presentKey);
+el.regJoinToggle.addEventListener("click", () => {
+  el.regJoin.hidden = !el.regJoin.hidden;
+  el.regJoinToggle.setAttribute("aria-expanded", String(!el.regJoin.hidden));
+  if (!el.regJoin.hidden) el.regKey.focus();
+});
 el.regImportFile.addEventListener("click", importBoard);
 el.regImportToggle.addEventListener("click", () => {
   el.regImport.hidden = !el.regImport.hidden;

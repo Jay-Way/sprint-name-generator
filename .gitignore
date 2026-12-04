@@ -7,8 +7,8 @@ dist/
 node_modules/
 package-lock.json
 
-# Terraform. State stays on the machine that applied it - see README →
-# Team registers. The lock file is committed; the rest is not.
+# Terraform. State lives in S3 - see README → Team registers. These only
+# catch a stray local copy. The lock file is committed; the rest is not.
 infra/.terraform/
 infra/.build/
 infra/*.tfstate
