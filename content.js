@@ -409,7 +409,7 @@ const RECORDS = {
      Its notice is the first line of the status thread, levels[0]. */
   reception: {
     name: "Records and Retention",
-    text: "Records and Retention is open. It has been open since it was closed, which is the usual arrangement in this building."
+    text: "Records and Retention is open. It has been open since it was closed."
   },
 
   /* The ticket machine at reception, B1. The number is kept in this
@@ -460,7 +460,7 @@ const RECORDS = {
     "office-k": {
       d: 2, at: 1,
       name: "Office of K.",
-      text: "A desk. A chair, pushed in. A cup of tea, half finished. A note on the blotter: ‘Back shortly. Please do not wait.’",
+      text: "A desk, its chair pushed in, and a cup of tea, half finished. On the blotter, a note: ‘Back shortly. Please do not wait.’",
       notice: "Do not disturb. Sign-off in progress."
     },
     /* The drawer from the plan, filed as the visitor's personnel file.
@@ -469,11 +469,11 @@ const RECORDS = {
     personnel: {
       d: 8, at: 2,
       name: "Personnel — Visitor (Provisional)",
-      text: "A filing cabinet with one drawer, labelled with today’s date. It holds a single file. The file is yours.",
+      text: "A filing cabinet with one drawer, labelled with today’s date. It holds a single file. Your name is on the label.",
       notice: "The Office does not keep your minutes. Somebody down here does.",
-      empty: "The file has been prepared. It is empty. It is not expecting to stay that way.",
+      empty: "The file has been prepared. It is empty so far.",
       summary: "File opened {date}. Designations on record: {n}.",
-      exposure: "Window exposure, B10: {total} in total, {hour} this hour. Allowance: 0:15 per hour.",
+      exposure: "Window exposure, B10: {total} in total, {hour} this hour. Allowance: 0:15 per hour. Exceeding the allowance is not covered by occupational insurance. See CE-776.",
       /* What the broom closet kept - see fixed.closet. DRAFT, not signed off. */
       closet: "Broom closet attendance, {level}: {total}.",
       desk: "Desk allocated: broom closet, {level}. No objection was received."
@@ -526,8 +526,8 @@ const RECORDS = {
     badge: {
       d: 1, at: 0, special: "badge",
       name: "Security Desk",
-      text: "A desk with a badge printer on it. The printer is warm.",
-      notice: "Badges must be worn at all times. Badges are not checked.",
+      text: "A desk with a badge printer on it. The printer appears to be in use. Nobody seems to be around.",
+      notice: "Badges must be worn at all times. Badges may be checked.",
       prompt: "Visitors may give a name for their badge. Visitors who do not are issued a staff number.",
       button: "Issue badge",
       lost: "Report badge lost",
@@ -539,7 +539,7 @@ const RECORDS = {
     department: {
       d: 3, at: 2, special: "department",
       name: "Departmental Records",
-      text: "A shelf of box files, one per department, each labelled with a file number. Some full of dust, some brand new.",
+      text: "A shelf of box files, one per department, each labelled with a file number. Most are dusty. A few have only just been put up.",
       notice: "Departments are responsible for their own adoptions.",
       summary: "Department {file}. Designations adopted: {n}.",
       none: "No department is on file for this visitor. One may be assigned in due course."
@@ -555,7 +555,7 @@ const RECORDS = {
     committee: {
       d: 6, at: 3, special: "committee",
       name: "Committee Room",
-      text: "A long table, fully attended by chairs. The committee is in session. Faint buzzing from the fluorescent lights.",
+      text: "A long table, fully attended by chairs. The committee is in session.",
       notice: "Sessions are held whether or not the committee is present.",
       result: "No designation issued"
     },
@@ -564,7 +564,7 @@ const RECORDS = {
     long: {
       d: 7, at: 1, special: "long", through: true,
       name: "The Long Corridor",
-      text: "A corridor. It goes on. The doors seem to be locked. Some are missing the handles. After half of the corridor, there is a red line painted on the floor and walls.",
+      text: "A corridor. It goes on. The doors along it are locked, and some have no handles. Halfway along, a red line has been painted across the floor and up both walls.",
       notice: "Halfway point. Please do not stop at the halfway point."
     },
     /* The window is the one room that changes with the time of day - by
@@ -575,7 +575,7 @@ const RECORDS = {
       name: "Office with a Window",
       /* Posted on the sign by the skirting board, where other rooms keep
          their notice; the notice itself is the last of the rules. */
-      text: "An office with a window. Beyond the glass, the sky. There is no visible ground, and the window is too high to see the horizon. There is a small brass handle on the frame, but it has been fitted on the other side.",
+      text: "An office with a window. Through the glass there is only sky; the window is set too high to show the ground or the horizon. A small brass handle is fitted to the frame, on the outside.",
       sign: {
         location: "Current location",
         level: "B10",
@@ -589,7 +589,7 @@ const RECORDS = {
         ok: "Acknowledge",
         rules: [
           { lead: "Prolonged staring out of the window is discouraged.", rest: "Limit direct visual exposure to under 15 seconds per hour. Exposure is recorded." },
-          { lead: "Feelings of familiarity with the view have to be ignored.", rest: "You are 140 metres below ground level. You do not know this sky." },
+          { lead: "Feelings of familiarity with the view must be ignored.", rest: "You are 140 metres below ground level. You do not know this sky." },
           { lead: "Window must remain closed at all times.", rest: "Do not attempt to unlatch, force or tamper with the seal. The handle is fitted on the other side and is not your concern." }
         ]
       },
@@ -600,12 +600,12 @@ const RECORDS = {
       stare: {
         allowance: 15,
         thoughts: {
-          day: ["You know that cloud. You saw it once from the back seat of a car, a long time ago.", "It is warm out there. You remember this exact afternoon."],
+          day: ["You know that cloud. You saw it once from the back seat of a car, a long time ago.", "It is warm out there. You remember this afternoon."],
           dawn: ["You have seen the sky go pale like this before, after a night you did not sleep.", "Somewhere out there, a kitchen you used to know is putting the coffee on."],
-          dusk: ["This is the light from the last evening of a holiday.", "You cannot get rid of the feeling of familiarity with the view."],
+          dusk: ["This is the light from the last evening of a holiday.", "You have stood at this window before. You are sure of it."],
           night: ["You know these stars. You counted them once, lying in the grass.", "There was a window like this in the house you grew up in."]
         },
-        reminder: "Feelings of familiarity with the view have to be ignored. You are 140 metres below ground level.",
+        reminder: "Feelings of familiarity with the view must be ignored. You are 140 metres below ground level.",
         insurance: "Episodes of cognitive dissonance are not covered by your workplace insurance.",
         over: "Your viewing allowance for this hour has been used. Further exposure is at your own expense."
       }
@@ -614,7 +614,7 @@ const RECORDS = {
     meadow: {
       d: 12, at: 3, special: "meadow",
       name: "Storage (External)",
-      text: "Beyond the door is a vast meadow beneath a cloudy sky. The grass moves gently in a breeze you cannot feel. Far away stands a desk, facing the doorway. There is a telephone on it. You cannot hear it ringing, but you can see the blinking red light of the telephone.",
+      text: "Beyond the door is a meadow under a cloudy sky. The grass moves in a breeze you cannot feel. Far off, a desk stands facing the doorway. On it is a telephone, its red light blinking. It makes no sound.",
       notice: "Do not enter. Do not try to answer the phone. Under no circumstances retrieve objects from the meadow.",
       exit: "Return through the door",
       replies: [
@@ -629,7 +629,7 @@ const RECORDS = {
     answers: {
       d: 11, at: 1,
       name: "Department of Answers",
-      text: "A small office. Two chairs. A filing cabinet. A notice on the desk states that all enquiries have been answered.",
+      text: "A small office with two chairs and a filing cabinet. A notice on the desk states that all enquiries have been answered.",
       notice: "Please refrain from asking questions that should remain unanswered. Incident MORT-23554 should not be repeated.",
     },
     /* Post from two of the partner sites, about the window above and the
@@ -638,7 +638,7 @@ const RECORDS = {
     correspondence: {
       d: 11, at: 2,
       name: "Correspondence, Partner Sites",
-      text: "Pigeonholes, labelled by site rather than by department. Four of them are labelled. Two letters have been opened, read, and filed as received.",
+      text: "Pigeonholes, four of them labelled, each with the name of a site. Two letters have been opened, read, and filed as received.",
       notice: "Correspondence from partner sites is filed as received. Replies are not sent: there is no form for it.",
       letters: [
         {
@@ -690,7 +690,7 @@ const RECORDS = {
     { d: 4, at: 1, notice: "Transfer requests to the testing facility in Upper Michigan are no longer being processed." },
     { d: 4, at: 3, notice: "Anomalous materials are not stored on this level. Please redirect deliveries to New Mexico." },
     { d: 5, at: 0, on: "postit", notice: "The janitor is not to be asked where he is from." },
-    { d: 5, at: 2, notice: "The refrigerator on this level must be looked at at all times." },
+    { d: 5, at: 2, notice: "The refrigerator on this level is to be watched at all times." },
     { d: 6, at: 1, on: "postit", notice: "The statue on this level is to be kept in someone’s line of sight at all times. Blink in turns." },
     { d: 6, landing: "Scratched into the paint beside the handrail: λ." },
     { d: 7, at: 2, notice: "Someone has been writing on the walls behind the panels. Facilities believe it is a contractor." },
@@ -708,14 +708,14 @@ const RECORDS = {
   /* B(open + 1), while the levels below it are still being written. */
   closed: {
     name: "Access Closed",
-    text: "Access below B{d} is closed pending review. The review is being conducted from below.",
-    notice: "Do not use the stairs. The stairs are in use."
+    text: "Access below B{d} is closed pending review.",
+    notice: "Do not use the stairs."
   },
 
   /* Any address that is not on the plan. */
   unknown: {
     name: "Not on the Plan",
-    text: "This room is not on the plan. The plan has been notified, and will be amended to include it, or it to include the plan.",
+    text: "This room is not on the plan. The plan has been notified.",
     notice: ""
   },
 
@@ -747,7 +747,7 @@ const RECORDS = {
     reception: "The building is closed for the weekend. The basement is not part of the building.",
     notices: [
       "Weekend cover: Klaus.",
-      "Heating is off for the weekend. It has been off for some time.",
+      "Heating is off for the weekend. It was also off during the week.",
       "The lights on this floor are on a weekday timer. The timer has not been told."
     ]
   },
@@ -768,7 +768,7 @@ const RECORDS = {
       corridor: [
         "A corridor of strip lighting and closed doors, every one of them numbered, none of them in order.",
         "A corridor. Archive boxes line one wall, stacked to the height of a person and no higher.",
-        "A corridor with carpet tiles in two colours. The pattern does not repeat. It is slightly different on each floor."
+        "A corridor with carpet tiles in two colours, in a pattern that does not repeat."
       ],
       corridorNotice: [
         "Floor plan of this level. You are here. The plan has been updated to show that you are here.",
@@ -786,7 +786,7 @@ const RECORDS = {
         { name: "Withdrawn Forms", text: "Forms SN-01 to SN-08, in triplicate. Every third copy is of SN-03." },
         { name: "Archive, Quarterly", text: "Shelving, floor to ceiling, labelled by quarter. The quarters run forward to Q3 and then resume at Q1 of the same year." },
         { name: "Cross-References", text: "Box files, each holding a single sheet. Each sheet reads: see box file." },
-        { name: "Secure Filing", text: "A filing cabinet with four drawers. Three are locked. The fourth contains a key which does not seem to fit any of the drawers." },
+        { name: "Secure Filing", text: "A filing cabinet with four drawers. Three are locked. The fourth holds a key, which fits none of them." },
         { name: "Designations Returned Unused", text: "Designations returned unused, each with its reason attached. Most of the reasons read ‘too accurate’." },
         { name: "Approvals", text: "A rubber stamp reading APPROVED, worn smooth with use, beside an ink pad that has never been inked." },
         { name: "Minutes of Meetings Not Held", text: "A large table with twelve chairs. The minutes record that the meeting was cancelled due to insufficient seating." },
@@ -802,7 +802,7 @@ const RECORDS = {
          without having left. */
       upTo: 6,
       landing: [
-        "Stairwell. The handrail is cold. It was cold on the floor above, and it has not warmed up since.",
+        "Stairwell. The handrail is still cold.",
         "Stairwell. The sign on the wall gives this level as B{d}. The second sign is still deciding.",
         "Stairwell. The steps are numbered. The numbering began again at some point, and nobody noticed where."
       ],
@@ -872,12 +872,12 @@ const RECORDS = {
       landing: [
         "Stairwell. The floor above has been archived. The stairs up remain in use.",
         "Stairwell. The sign on the wall gives this level as B{d}, as at the last revision.",
-        "Stairwell. The stairs continue down. Their continuation has been approved until further notice."
+        "Stairwell. The stairs continue down. Their continuation has been approved for the current quarter."
       ],
       corridor: [
         "A corridor. It is the same length in both directions, which has been noted.",
         "A corridor with a window. The window overlooks the corridor.",
-        "A corridor, recently superseded. The previous corridor remains in use."
+        "A corridor, marked for replacement. The replacement corridor is this one."
       ],
       corridorNotice: [
         "Your departure has been recorded. Your continued presence is not considered a discrepancy.",
@@ -886,7 +886,7 @@ const RECORDS = {
         "This floor has been superseded by a more recent version. The previous version remains in use.",
         "There is no department at this address. Its operating budget remains unchanged.",
         "Klaus is not responsible for the condition of this floor.",
-        "Klaus has been notified of your arrival. This is not a warning."
+        "Klaus has been notified of your arrival. No reply is expected."
       ],
       rooms: [
         { name: "Office of Prior Existence", text: "An office, fully furnished, with a plaque giving the dates it existed. Both dates have passed." },
@@ -902,7 +902,7 @@ const RECORDS = {
   loopName: "Corridor between B{d} and B{d}",
   loopExit: "Continue along the corridor",
   spurName: "No Through Route",
-  spurText: "A short corridor, ending in a wall. The wall has been painted to match the corridor, so that the corridor appears to go on.",
+  spurText: "A short corridor ending in a wall, painted to look like more corridor.",
   spurNotice: "No through route. This has been confirmed from both ends."
 };
 
